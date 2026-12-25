@@ -6,6 +6,10 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f4f1e8">
   <meta name="description" content="Othello Master — offline Othello with calibrated instant Bitboard AI (Lv.1–5) plus Lv.6 Grandmaster and Evaluate powered by Egaroucid for Web (WebAssembly), classic study library, endgame setup, and WebRTC P2P multiplayer.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Othello Master">
+  <meta property="og:description" content="Othello Master — offline Othello with calibrated instant Bitboard AI (Lv.1–5) plus Lv.6 Grandmaster and Evaluate powered by Egaroucid for Web (WebAssembly), classic study library, endgame setup, and WebRTC P2P multiplayer.">
+  <meta property="og:url" content="https://peterkuo.github.io/othello-master/">
   <title>Othello Master</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -193,7 +197,7 @@
     <div class="menu-stack">
       <button id="soloAiBtn" type="button" class="menu-item">
         <strong data-text="soloAiMode">Single-player vs AI</strong>
-        <span data-text="soloAiDesc">Play against the 6-level Bitboard AI with exact endgame solver</span>
+        <span data-text="soloAiDesc">Calibrated instant Bitboard AI for Lv.1–5, plus Lv.6 Grandmaster &amp; Evaluate powered by Egaroucid WASM</span>
       </button>
       <button id="local2pBtn" type="button" class="menu-item">
         <strong data-text="local2pMode">Local two-player</strong>
@@ -276,6 +280,10 @@
           <button id="shareRoomQrBtn" type="button" class="small-btn" data-text="showRoomQr">Room QR</button>
         </div>
       </div>
+      <button id="shareAppBtn" type="button" class="menu-item menu-item-accent">
+        <strong data-text="shareApp">Share app</strong>
+        <span data-text="shareAppDesc">Share the clean official link via system share or clipboard</span>
+      </button>
       <button id="shareBoardImgBtn" type="button" class="menu-item">
         <strong data-text="shareBoardImg">Share board image + link</strong>
         <span data-text="shareBoardImgDesc">Save or share a PNG snapshot with playable URL</span>
@@ -430,5 +438,13 @@
   </dialog>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
+  <div id="errorFallback" class="error-fallback" role="alert" hidden>
+    <span id="errorFallbackText" data-text="errorBanner">An unexpected error occurred. You can reload or reset settings.</span>
+    <div class="error-fallback-actions">
+      <button id="errorResetBtn" type="button" class="small-btn" data-text="errorReset">Reset settings</button>
+      <button id="errorReloadBtn" type="button" class="small-btn primary-btn" data-text="errorReload">Reload</button>
+      <button id="errorDismissBtn" type="button" class="icon-close" aria-label="Close">×</button>
+    </div>
+  </div>
 </body>
 </html>

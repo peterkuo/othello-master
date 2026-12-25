@@ -183,7 +183,12 @@ const messages = {
     "assistReqSent": "Waiting for opponent to approve…",
     "assistReqPrompt": "Opponent proposes computer assist:",
     "assistApproved": "Computer assist updated:",
-    "assistDeclined": "Opponent declined the assist change."
+    "assistDeclined": "Opponent declined the assist change.",
+    "shareApp": "Share app",
+    "shareAppDesc": "Share the clean official link via system share or clipboard",
+    "errorBanner": "An unexpected error occurred. You can reload or reset settings.",
+    "errorReload": "Reload",
+    "errorReset": "Reset settings"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -367,7 +372,12 @@ const messages = {
     "assistReqSent": "已送出提議，等待對手同意…",
     "assistReqPrompt": "對手提議變更電腦輔助：",
     "assistApproved": "雙方已同意變更電腦輔助：",
-    "assistDeclined": "對手婉拒了輔助設定變更。"
+    "assistDeclined": "對手婉拒了輔助設定變更。",
+    "shareApp": "分享應用",
+    "shareAppDesc": "透過系統分享或複製乾淨正式網址",
+    "errorBanner": "發生未預期錯誤，您可以重新載入或重設設定。",
+    "errorReload": "重新載入",
+    "errorReset": "重設設定"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -551,7 +561,12 @@ const messages = {
     "assistReqSent": "已发送提议，等待对手同意…",
     "assistReqPrompt": "对手提议变更电脑辅助：",
     "assistApproved": "双方已同意变更电脑辅助：",
-    "assistDeclined": "对手婉拒了辅助设置变更。"
+    "assistDeclined": "对手婉拒了辅助设置变更。",
+    "shareApp": "分享应用",
+    "shareAppDesc": "通过系统分享或复制干净正式网址",
+    "errorBanner": "发生未预期错误，您可以重新加载或重置设置。",
+    "errorReload": "重新加载",
+    "errorReset": "重置设置"
   },
   "ja": {
     "name": "日本語",
@@ -735,7 +750,12 @@ const messages = {
     "assistReqSent": "相手の承認を待っています…",
     "assistReqPrompt": "相手がAI補助の変更を提案しています：",
     "assistApproved": "AI補助を更新しました：",
-    "assistDeclined": "相手が補助設定の変更を拒否しました。"
+    "assistDeclined": "相手が補助設定の変更を拒否しました。",
+    "shareApp": "アプリを共有",
+    "shareAppDesc": "共有メニューまたはクリップボードで公式リンクを共有",
+    "errorBanner": "予期しないエラーが発生しました。再読み込みまたは設定のリセットができます。",
+    "errorReload": "再読み込み",
+    "errorReset": "設定をリセット"
   },
   "ko": {
     "name": "한국어",
@@ -919,7 +939,12 @@ const messages = {
     "assistReqSent": "상대의 승인을 기다리는 중…",
     "assistReqPrompt": "상대가 AI 보조 변경을 제안했습니다:",
     "assistApproved": "AI 보조가 변경되었습니다:",
-    "assistDeclined": "상대가 보조 설정 변경을 거절했습니다."
+    "assistDeclined": "상대가 보조 설정 변경을 거절했습니다.",
+    "shareApp": "앱 공유",
+    "shareAppDesc": "시스템 공유 또는 클립보드로 공식 링크 공유",
+    "errorBanner": "예기치 않은 오류가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+    "errorReload": "새로고침",
+    "errorReset": "설정 초기화"
   },
   "es": {
     "name": "Español",
@@ -1103,7 +1128,12 @@ const messages = {
     "assistReqSent": "Esperando aprobación del rival…",
     "assistReqPrompt": "El rival propone asistencia IA:",
     "assistApproved": "Asistencia IA actualizada:",
-    "assistDeclined": "El rival rechazó el cambio."
+    "assistDeclined": "El rival rechazó el cambio.",
+    "shareApp": "Compartir app",
+    "shareAppDesc": "Comparte el enlace oficial limpio mediante el sistema o el portapapeles",
+    "errorBanner": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes.",
+    "errorReload": "Recargar",
+    "errorReset": "Restablecer ajustes"
   },
   "pt": {
     "name": "Português",
@@ -1287,7 +1317,12 @@ const messages = {
     "assistReqSent": "Aguardando aprovação do oponente…",
     "assistReqPrompt": "O oponente propôs assistência IA:",
     "assistApproved": "Assistência IA atualizada:",
-    "assistDeclined": "O oponente recusou a alteração."
+    "assistDeclined": "O oponente recusou a alteração.",
+    "shareApp": "Compartilhar app",
+    "shareAppDesc": "Compartilhe o link oficial limpo pelo sistema ou área de transferência",
+    "errorBanner": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.",
+    "errorReload": "Recarregar",
+    "errorReset": "Redefinir ajustes"
   },
   "fr": {
     "name": "Français",
@@ -1471,7 +1506,12 @@ const messages = {
     "assistReqSent": "En attente de l’accord de l’adversaire…",
     "assistReqPrompt": "L’adversaire propose l’aide IA :",
     "assistApproved": "Aide IA mise à jour :",
-    "assistDeclined": "L’adversaire a refusé le changement."
+    "assistDeclined": "L’adversaire a refusé le changement.",
+    "shareApp": "Partager l’appli",
+    "shareAppDesc": "Partagez le lien officiel propre via le système ou le presse-papiers",
+    "errorBanner": "Une erreur inattendue est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "errorReload": "Recharger",
+    "errorReset": "Réinitialiser"
   },
   "de": {
     "name": "Deutsch",
@@ -1655,7 +1695,12 @@ const messages = {
     "assistReqSent": "Warte auf Zustimmung des Gegners…",
     "assistReqPrompt": "Gegner schlägt KI-Hilfe vor:",
     "assistApproved": "KI-Hilfe aktualisiert:",
-    "assistDeclined": "Gegner hat die Änderung abgelehnt."
+    "assistDeclined": "Gegner hat die Änderung abgelehnt.",
+    "shareApp": "App teilen",
+    "shareAppDesc": "Sauberen offiziellen Link per Systemdialog oder Zwischenablage teilen",
+    "errorBanner": "Ein unerwarteter Fehler ist aufgetreten. Du kannst neu laden oder Einstellungen zurücksetzen.",
+    "errorReload": "Neu laden",
+    "errorReset": "Zurücksetzen"
   },
   "it": {
     "name": "Italiano",
@@ -1839,7 +1884,12 @@ const messages = {
     "assistReqSent": "In attesa di conferma dell’avversario…",
     "assistReqPrompt": "L’avversario propone assistenza IA:",
     "assistApproved": "Assistenza IA aggiornata:",
-    "assistDeclined": "L’avversario ha rifiutato la modifica."
+    "assistDeclined": "L’avversario ha rifiutato la modifica.",
+    "shareApp": "Condividi app",
+    "shareAppDesc": "Condividi il link ufficiale pulito tramite sistema o appunti",
+    "errorBanner": "Si è verificato un errore imprevisto. Puoi ricaricare o reimpostare le impostazioni.",
+    "errorReload": "Ricarica",
+    "errorReset": "Reimposta"
   },
   "ru": {
     "name": "Русский",
@@ -2023,7 +2073,12 @@ const messages = {
     "assistReqSent": "Ожидание согласия соперника…",
     "assistReqPrompt": "Соперник предлагает помощь ИИ:",
     "assistApproved": "Помощь ИИ обновлена:",
-    "assistDeclined": "Соперник отклонил изменение."
+    "assistDeclined": "Соперник отклонил изменение.",
+    "shareApp": "Поделиться приложением",
+    "shareAppDesc": "Поделитесь чистой официальной ссылкой или скопируйте её",
+    "errorBanner": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errorReload": "Перезагрузить",
+    "errorReset": "Сбросить настройки"
   },
   "tr": {
     "name": "Türkçe",
@@ -2207,7 +2262,12 @@ const messages = {
     "assistReqSent": "Rakibin onayı bekleniyor…",
     "assistReqPrompt": "Rakip bilgisayar desteği öneriyor:",
     "assistApproved": "Bilgisayar desteği güncellendi:",
-    "assistDeclined": "Rakip değişikliği reddetti."
+    "assistDeclined": "Rakip değişikliği reddetti.",
+    "shareApp": "Uygulamayı paylaş",
+    "shareAppDesc": "Temiz resmi bağlantıyı sistem paylaşımı veya panoyla paylaş",
+    "errorBanner": "Beklenmeyen bir hata oluştu. Sayfayı yenileyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errorReload": "Yenile",
+    "errorReset": "Ayarları sıfırla"
   },
   "ar": {
     "name": "العربية",
@@ -2391,7 +2451,12 @@ const messages = {
     "assistReqSent": "بانتظار موافقة الخصم…",
     "assistReqPrompt": "يقترح الخصم تغيير مساعدة الحاسوب:",
     "assistApproved": "تم تحديث مساعدة الحاسوب:",
-    "assistDeclined": "رفض الخصم تغيير المساعدة."
+    "assistDeclined": "رفض الخصم تغيير المساعدة.",
+    "shareApp": "مشاركة التطبيق",
+    "shareAppDesc": "شارك الرابط الرسمي النظيف عبر النظام أو الحافظة",
+    "errorBanner": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "errorReload": "إعادة التحميل",
+    "errorReset": "إعادة الضبط"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2575,7 +2640,12 @@ const messages = {
     "assistReqSent": "प्रतिद्वंद्वी की स्वीकृति की प्रतीक्षा…",
     "assistReqPrompt": "प्रतिद्वंद्वी ने कंप्यूटर सहायता का प्रस्ताव दिया:",
     "assistApproved": "कंप्यूटर सहायता अपडेट हुई:",
-    "assistDeclined": "प्रतिद्वंद्वी ने बदलाव अस्वीकार किया।"
+    "assistDeclined": "प्रतिद्वंद्वी ने बदलाव अस्वीकार किया।",
+    "shareApp": "ऐप साझा करें",
+    "shareAppDesc": "सिस्टम शेयर या क्लिपबोर्ड से आधिकारिक लिंक साझा करें",
+    "errorBanner": "एक अप्रत्याशित त्रुटि हुई। आप पुनः लोड या सेटिंग रीसेट कर सकते हैं।",
+    "errorReload": "पुनः लोड करें",
+    "errorReset": "सेटिंग रीसेट करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2759,7 +2829,12 @@ const messages = {
     "assistReqSent": "প্রতিপক্ষের সম্মতির অপেক্ষায়…",
     "assistReqPrompt": "প্রতিপক্ষ কম্পিউটার সহায়তার প্রস্তাব দিয়েছে:",
     "assistApproved": "কম্পিউটার সহায়তা আপডেট হয়েছে:",
-    "assistDeclined": "প্রতিপক্ষ পরিবর্তন প্রত্যাখ্যান করেছে।"
+    "assistDeclined": "প্রতিপক্ষ পরিবর্তন প্রত্যাখ্যান করেছে।",
+    "shareApp": "অ্যাপ শেয়ার করুন",
+    "shareAppDesc": "সিস্টেম শেয়ার বা ক্লিপবোর্ডে পরিষ্কার অফিসিয়াল লিংক শেয়ার করুন",
+    "errorBanner": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে। আপনি রিলোড বা সেটিংস রিসেট করতে পারেন।",
+    "errorReload": "রিলোড",
+    "errorReset": "সেটিংস রিসেট"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2943,7 +3018,12 @@ const messages = {
     "assistReqSent": "Menunggu persetujuan lawan…",
     "assistReqPrompt": "Lawan mengusulkan bantuan komputer:",
     "assistApproved": "Bantuan komputer diperbarui:",
-    "assistDeclined": "Lawan menolak perubahan bantuan."
+    "assistDeclined": "Lawan menolak perubahan bantuan.",
+    "shareApp": "Bagikan aplikasi",
+    "shareAppDesc": "Bagikan tautan resmi bersih lewat berbagi sistem atau papan klip",
+    "errorBanner": "Terjadi kesalahan tak terduga. Anda dapat memuat ulang atau mengatur ulang setelan.",
+    "errorReload": "Muat ulang",
+    "errorReset": "Atur ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -3127,7 +3207,12 @@ const messages = {
     "assistReqSent": "Đang chờ đối thủ đồng ý…",
     "assistReqPrompt": "Đối thủ đề xuất hỗ trợ máy tính:",
     "assistApproved": "Đã cập nhật hỗ trợ máy tính:",
-    "assistDeclined": "Đối thủ đã từ chối thay đổi."
+    "assistDeclined": "Đối thủ đã từ chối thay đổi.",
+    "shareApp": "Chia sẻ ứng dụng",
+    "shareAppDesc": "Chia sẻ liên kết chính thức qua hệ thống hoặc bộ nhớ tạm",
+    "errorBanner": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "errorReload": "Tải lại",
+    "errorReset": "Đặt lại cài đặt"
   },
   "th": {
     "name": "ไทย",
@@ -3311,7 +3396,12 @@ const messages = {
     "assistReqSent": "รอคู่แข่งอนุมัติ…",
     "assistReqPrompt": "คู่แข่งเสนอเปลี่ยนตัวช่วยคอมพิวเตอร์:",
     "assistApproved": "อัปเดตตัวช่วยคอมพิวเตอร์แล้ว:",
-    "assistDeclined": "คู่แข่งปฏิเสธการเปลี่ยนแปลง"
+    "assistDeclined": "คู่แข่งปฏิเสธการเปลี่ยนแปลง",
+    "shareApp": "แชร์แอป",
+    "shareAppDesc": "แชร์ลิงก์ทางการที่สะอาดผ่านระบบหรือคลิปบอร์ด",
+    "errorBanner": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "errorReload": "โหลดใหม่",
+    "errorReset": "รีเซ็ตการตั้งค่า"
   }
 };
 

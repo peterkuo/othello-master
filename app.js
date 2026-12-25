@@ -3,13 +3,16 @@
 const OthelloApp = (() => {
   const el = id => document.getElementById(id);
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const PREFS_KEY = 'othello-master.prefs';
+  const PREFS_SCHEMA_VERSION = 1;
   const LANG_KEY = 'othello-master.language';
   const SOUND_KEY = 'othello-master.sound';
   const THEME_KEY = 'othello-master.theme';
+  const CLEAN_PUBLIC_URL = 'https://peterkuo.github.io/othello-master/';
 
   const BOARD_THEMES = {
     classic: { felt: '#225e42', cell: '#246245', last: '#2e7553', grid: '#16422d', border: '#133a27', coord: '#b8d7c5', star: '#133a27' },
-    wood:    { felt: '#d4b47c', cell: '#dcc08d', last: '#e7cf9e', grid: '#9a7846', border: '#7b5d32', coord: '#3d2c15', star: '#7b5d32' },
+    wood:    { felt: '#d4b47c', cell: '#dcc08d', last: '#e7cf9e', grid: '#9a7846', border: '#7b5d32', coord: '#281b0b', star: '#7b5d32' },
     slate:   { felt: '#667278', cell: '#707d84', last: '#7f8d94', grid: '#495358', border: '#3a4348', coord: '#e5ecef', star: '#3a4348' },
     dark:    { felt: '#1f282d', cell: '#242f35', last: '#2e3d45', grid: '#13191c', border: '#0f1417', coord: '#9db0b8', star: '#0f1417' }
   };
@@ -27,23 +30,66 @@ const OthelloApp = (() => {
   const boardSvg = el('boardSvg');
   const appToast = el('appToast');
 
-  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-  try { langChoice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+  function safeReadPrefs() {
+    const defaults = { schemaVersion: PREFS_SCHEMA_VERSION, lang: null, sound: true, theme: 'classic', aiLevel: 4, evalSpeed: 'deep' };
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && parsed.schemaVersion === PREFS_SCHEMA_VERSION) {
+          const lvl = Number(parsed.aiLevel);
+          return {
+            schemaVersion: PREFS_SCHEMA_VERSION,
+            lang: typeof parsed.lang === 'string' ? matchLanguage(parsed.lang) || null : null,
+            sound: typeof parsed.sound === 'boolean' ? parsed.sound : true,
+            theme: typeof parsed.theme === 'string' && BOARD_THEMES[parsed.theme] ? parsed.theme : 'classic',
+            aiLevel: Number.isInteger(lvl) && lvl >= 1 && lvl <= 6 ? lvl : 4,
+            evalSpeed: Object.hasOwn(EVAL_BUDGET, parsed.evalSpeed) ? parsed.evalSpeed : 'deep'
+          };
+        }
+      }
+    } catch {}
+    // Safe fallback + legacy single-key migration
+    try {
+      const legacyLang = matchLanguage(localStorage.getItem(LANG_KEY)) || null;
+      const legacySound = localStorage.getItem(SOUND_KEY) !== '0';
+      const legacyThemeRaw = localStorage.getItem(THEME_KEY);
+      const legacyTheme = legacyThemeRaw && BOARD_THEMES[legacyThemeRaw] ? legacyThemeRaw : 'classic';
+      return { ...defaults, lang: legacyLang, sound: legacySound, theme: legacyTheme };
+    } catch {
+      return defaults;
+    }
+  }
 
-  let soundEnabled = true;
-  try {
-    if (localStorage.getItem(SOUND_KEY) === '0') soundEnabled = false;
-  } catch {}
+  function safeSavePrefs() {
+    try {
+      const payload = {
+        schemaVersion: PREFS_SCHEMA_VERSION,
+        lang: langChoice || null,
+        sound: Boolean(soundEnabled),
+        theme: BOARD_THEMES[boardTheme] ? boardTheme : 'classic',
+        aiLevel: Math.max(1, Math.min(6, Math.round(Number(aiLevel) || 4))),
+        evalSpeed: Object.hasOwn(EVAL_BUDGET, evalSpeed) ? evalSpeed : 'deep'
+      };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(payload));
+    } catch {}
+  }
 
-  let boardTheme = 'classic';
-  try {
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    if (savedTheme && BOARD_THEMES[savedTheme]) boardTheme = savedTheme;
-  } catch {}
+  function safeResetAllPrefs() {
+    try { localStorage.removeItem(PREFS_KEY); } catch {}
+    try { localStorage.removeItem(LANG_KEY); } catch {}
+    try { localStorage.removeItem(SOUND_KEY); } catch {}
+    try { localStorage.removeItem(THEME_KEY); } catch {}
+  }
+
+  const savedPrefs = safeReadPrefs();
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang')) || savedPrefs.lang;
+  let soundEnabled = savedPrefs.sound;
+  let boardTheme = savedPrefs.theme;
 
   let mode = 'ai'; // 'ai' | 'local' | 'online' | 'study' | 'setup'
-  let aiLevel = 4;
-  let evalSpeed = 'deep';
+  let aiLevel = savedPrefs.aiLevel;
+  let evalSpeed = savedPrefs.evalSpeed;
   let humanSide = OthelloEngine.BLACK;
   let showEval = false;
   let aiThinking = false;
@@ -83,8 +129,12 @@ const OthelloApp = (() => {
   let pvpReqSeq = 0;
 
   let toastTimer = null;
+  let toastHideTimer = null;
   function showToast(text, anchorEl) {
     if (!appToast) return;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    appToast.classList.remove('is-hiding');
     appToast.textContent = text;
     try {
       if (appToast.matches(':popover-open')) appToast.hidePopover();
@@ -111,10 +161,33 @@ const OthelloApp = (() => {
     appToast.style.left = left + 'px';
     appToast.style.top = top + 'px';
 
-    if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      try { appToast.hidePopover(); } catch { appToast.style.display = 'none'; }
-    }, 1800);
+      appToast.classList.add('is-hiding');
+      toastHideTimer = setTimeout(() => {
+        appToast.classList.remove('is-hiding');
+        try { appToast.hidePopover(); } catch { appToast.style.display = 'none'; }
+      }, 180);
+    }, 1620);
+  }
+
+  let errorShown = false;
+  function showErrorFallback() {
+    const banner = el('errorFallback');
+    if (!banner || errorShown) return;
+    errorShown = true;
+    banner.hidden = false;
+  }
+
+  function installGlobalErrorHandlers() {
+    window.addEventListener('error', ev => {
+      if (ev && typeof ev.message === 'string' && /ResizeObserver loop/i.test(ev.message)) return;
+      showErrorFallback();
+    });
+    window.addEventListener('unhandledrejection', ev => {
+      const reason = ev && ev.reason;
+      if (reason && reason.name === 'AbortError') return;
+      showErrorFallback();
+    });
   }
 
   let audioCtx = null;
@@ -153,6 +226,7 @@ const OthelloApp = (() => {
   function applyTheme(themeKey) {
     boardTheme = BOARD_THEMES[themeKey] ? themeKey : 'classic';
     try { localStorage.setItem(THEME_KEY, boardTheme); } catch {}
+    safeSavePrefs();
     el('boardWrap').dataset.theme = boardTheme;
     el('helpThemeSelect').value = boardTheme;
     el('modesThemeSelect').value = boardTheme;
@@ -181,6 +255,7 @@ const OthelloApp = (() => {
     }
     el('closePvp').setAttribute('aria-label', dict.close);
     el('closeIo').setAttribute('aria-label', dict.close);
+    if (el('errorDismissBtn')) el('errorDismissBtn').setAttribute('aria-label', dict.close);
     el('levelSelect').setAttribute('aria-label', dict.level);
     el('quickShareBtn').setAttribute('aria-label', t('share'));
     el('quickShareBtn').setAttribute('title', t('share'));
@@ -367,7 +442,8 @@ const OthelloApp = (() => {
         const g = svgEl('g', {
           class: clickable ? 'cell-hit' : '',
           role: 'gridcell',
-          'aria-label': OthelloEngine.coordToAlg(r, c)
+          'aria-label': OthelloEngine.coordToAlg(r, c),
+          ...(clickable ? { tabindex: '0' } : {})
         });
 
         g.appendChild(svgEl('rect', {
@@ -441,6 +517,12 @@ const OthelloApp = (() => {
 
         if (clickable) {
           g.addEventListener('click', () => onCellClick(r, c));
+          g.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              onCellClick(r, c);
+            }
+          });
         }
         boardSvg.appendChild(g);
       }
@@ -977,11 +1059,39 @@ const OthelloApp = (() => {
   // =========================================================================
   // Share, URL Encoding, QR Popup, Board PNG Export
   // =========================================================================
+  function buildCleanAppUrl() {
+    if (location.protocol === 'file:') return CLEAN_PUBLIC_URL;
+    try {
+      const u = new URL(location.href);
+      if (/^https?:$/.test(u.protocol) && !/^(localhost|127\.0\.0\.1)$/i.test(u.hostname)) {
+        return u.origin + u.pathname;
+      }
+    } catch {}
+    return CLEAN_PUBLIC_URL;
+  }
+
+  async function shareCleanApp(anchorBtn) {
+    const cleanUrl = buildCleanAppUrl();
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: t('title'),
+          text: t('soloAiDesc'),
+          url: cleanUrl
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    await copyTextWithToast(cleanUrl, anchorBtn);
+  }
+
   function buildPositionUrl() {
     const cur = activeBoardState();
     const pos = OthelloClassics.boardToStr(cur.board);
     const turn = cur.turn === OthelloEngine.WHITE ? 'w' : 'b';
-    const base = location.protocol === 'file:' ? 'https://peterkuo.github.io/othello-master/' : location.href;
+    const base = location.protocol === 'file:' ? CLEAN_PUBLIC_URL : location.href;
     const u = new URL(base);
     u.searchParams.delete('room');
     u.searchParams.set('pos', pos);
@@ -1337,6 +1447,7 @@ const OthelloApp = (() => {
         if (langChoice) localStorage.setItem(LANG_KEY, langChoice);
         else localStorage.removeItem(LANG_KEY);
       } catch {}
+      safeSavePrefs();
       if (location.protocol !== 'file:') {
         const url = new URL(location.href);
         url.searchParams.delete('lang');
@@ -1350,6 +1461,7 @@ const OthelloApp = (() => {
     el('soundToggle').onchange = e => {
       soundEnabled = Boolean(e.target.checked);
       try { localStorage.setItem(SOUND_KEY, soundEnabled ? '1' : '0'); } catch {}
+      safeSavePrefs();
       if (soundEnabled) playDiscSound(2);
     };
 
@@ -1357,14 +1469,58 @@ const OthelloApp = (() => {
     el('modesThemeSelect').onchange = e => applyTheme(e.target.value);
 
     el('levelSelect').onchange = e => {
-      aiLevel = Number(e.target.value) || 4;
+      aiLevel = Math.max(1, Math.min(6, Number(e.target.value) || 4));
+      safeSavePrefs();
       if (showEval && mode === 'ai') renderAll();
     };
 
     el('evalSpeedSelect').onchange = e => {
-      evalSpeed = e.target.value || 'deep';
+      evalSpeed = Object.hasOwn(EVAL_BUDGET, e.target.value) ? e.target.value : 'deep';
+      safeSavePrefs();
       if (showEval) renderAll();
     };
+
+    if (el('errorReloadBtn')) {
+      el('errorReloadBtn').onclick = () => {
+        try { location.replace(location.href); } catch { location.assign(location.href); }
+      };
+    }
+    if (el('errorResetBtn')) {
+      el('errorResetBtn').onclick = () => {
+        safeResetAllPrefs();
+        try { location.replace(location.href); } catch { location.assign(location.href); }
+      };
+    }
+    if (el('errorDismissBtn')) {
+      el('errorDismissBtn').onclick = () => {
+        const banner = el('errorFallback');
+        if (banner) banner.hidden = true;
+      };
+    }
+
+    pvpDialog.addEventListener('close', () => {
+      if (mode === 'online' && !pvpSession) {
+        mode = 'ai';
+        renderAll();
+      }
+    });
+
+    document.addEventListener('keydown', ev => {
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const openDialog = document.querySelector('dialog[open]');
+      if (ev.key === 'Escape' && openDialog) {
+        ev.preventDefault();
+        openDialog.close();
+        return;
+      }
+      const target = ev.target;
+      const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return;
+      if (ev.key === '?' && !openDialog) {
+        ev.preventDefault();
+        helpDialog.showModal();
+      }
+    });
 
     el('quickShareBtn').onclick = () => {
       el('shareOnlineSection').hidden = !(mode === 'online' && pvpSession);
@@ -1570,6 +1726,7 @@ const OthelloApp = (() => {
     };
 
     // Share Dialog controls
+    el('shareAppBtn').onclick = e => shareCleanApp(e.currentTarget);
     el('shareBoardImgBtn').onclick = e => exportBoardPng(e.currentTarget);
     el('shareShowQrBtn').onclick = () => { shareDialog.close(); openQrPopup(buildPositionUrl()); };
     el('shareCopyLinkBtn').onclick = e => copyTextWithToast(buildPositionUrl(), e.currentTarget);
@@ -1599,8 +1756,11 @@ const OthelloApp = (() => {
   }
 
   function init() {
+    installGlobalErrorHandlers();
     initLanguages();
     bindEvents();
+    el('levelSelect').value = String(aiLevel);
+    el('evalSpeedSelect').value = evalSpeed;
     applyTheme(boardTheme);
     translate();
 
