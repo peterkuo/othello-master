@@ -139,10 +139,10 @@ button, select, #offline {
 
 select {
   font-size: 0.85rem;
-  max-width: 9.2rem;
+  max-width: 12.5rem;
 }
 
-#language { max-width: 7.4rem; }
+#language { max-width: 11.5rem; }
 #quickShareBtn, #help { width: var(--tap-min); min-width: var(--tap-min); height: var(--tap-min); padding: 0; flex-shrink: 0; font-weight: 700; }
 
 @media (hover: hover) {
@@ -339,6 +339,10 @@ button:disabled { opacity: 0.42; cursor: default; }
   min-width: 0;
 }
 
+.move-log.is-empty {
+  display: none;
+}
+
 .move-log-empty {
   font-size: 0.78rem;
   color: var(--muted);
@@ -496,6 +500,12 @@ button:disabled { opacity: 0.42; cursor: default; }
   background: var(--surface);
   border: 1px solid var(--line);
   min-width: 0;
+}
+
+#newGameBtn.is-confirming {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
 }
 
 .btn-icon { font-size: 1rem; line-height: 1; }
@@ -728,6 +738,9 @@ p { margin: 0.35rem 0; }
   margin: 0;
   position: fixed;
   inset: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   padding: 8px 14px;
   border: 0;
   border-radius: 10px;
@@ -736,14 +749,32 @@ p { margin: 0.35rem 0; }
   font-size: 0.85rem;
   font-weight: 600;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-  max-width: min(88vw, 22rem);
+  max-width: min(92vw, 24rem);
   opacity: 1;
   transform: translateY(0);
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
+.app-toast:not(:popover-open) {
+  display: none;
+}
 .app-toast.is-hiding {
   opacity: 0;
   transform: translateY(4px);
+}
+.toast-action-btn {
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #e5b94c;
+  color: #1c180c;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.toast-action-btn:hover:not(:disabled) {
+  background: #f0ca6a;
 }
 
 /* Global runtime error recovery banner (unobtrusive, hidden until needed) */
@@ -847,8 +878,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     width: 100%;
     margin-inline-start: 0;
   }
-  #levelSelect { flex: 1.15 1 0; min-width: 0; max-width: none; padding-inline: 6px; font-size: 0.82rem; }
-  #language { flex: 1 1 0; min-width: 0; max-width: none; padding-inline: 6px; font-size: 0.82rem; }
+  #levelSelect { flex: 1 1 0; min-width: 0; max-width: none; padding-inline: 6px; font-size: 0.82rem; }
   .status-stack {
     grid-column: 2;
     grid-row: 2;
@@ -866,6 +896,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     min-height: 0;
     padding: 6px;
     gap: 5px;
+  }
+  .move-log.is-empty {
+    display: flex;
   }
   .action-bar {
     grid-column: 2;
@@ -898,9 +931,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 480px) {
   .topbar { gap: 5px; }
-  .top-controls { width: 100%; margin-inline-start: 0; }
-  #levelSelect { flex: 1.35 1 0; min-width: 0; max-width: none; font-size: 0.8rem; }
-  #language { flex: 1 1 0; min-width: 0; max-width: 6.4rem; font-size: 0.8rem; }
+  .top-controls { margin-inline-start: auto; flex: 1 1 auto; justify-content: flex-end; }
+  #levelSelect { flex: 1 1 auto; min-width: 0; max-width: 13.5rem; font-size: 0.8rem; }
   .btn-label { font-size: 0.78rem; }
 }
 

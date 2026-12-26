@@ -4,7 +4,7 @@
 
 ## 特色
 - **世界冠軍級 Egaroucid WASM 引擎**：內建單執行緒 Egaroucid for Web WebAssembly 引擎（含開局庫、神經網路評估與超深殘局精確解），不需 `SharedArrayBuffer` 或 COOP/COEP 標頭，在手機、平板、桌機與 GitHub Pages 上皆可於背景 Web Worker 順暢運算。
-- **六級統一棋力階梯**：L1～L6 完整對應 Egaroucid 強度分級（L6 為全火力世界冠軍級＋深層殘局精確算透），另內建同步 Bitboard 備援引擎，WASM 熱身期間零卡頓。
+- **雙引擎六級階梯（Bitboard + Egaroucid）**：Lv.1～Lv.5 採用校準即時 Bitboard 引擎（零冷啟動、體感一致）；**Lv.6 特級大師**與**`◎ 評估`**全火力呼叫 Egaroucid for Web（WASM）世界冠軍級引擎＋殘局精確算透，WASM 熱身期間零卡頓。
 - **全合法手盤面評估**：`◎ 評估` 透過 Egaroucid `_calc_value` 計算每一步合法落的預測子差與校準勝率，殘局自動精確算透並標示確切子差（如 `+4`、`-2`）。
 - **完整沿用輕量版體驗**：14 局經典開局與殘局打譜、自由擺殘局、四種護眼盤面主題、WebRTC 線上雙人 P2P 與觀戰、獨立分享視窗與離線 QR Code、18 語系，以及 `Ctrl+S` 單檔離線版 `offline.html`。
 

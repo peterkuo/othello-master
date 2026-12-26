@@ -97,10 +97,14 @@ const OthelloApp = (() => {
   let aiSignal = null;
   let evalSignal = null;
   let evalSeq = 0;
+  let evalPending = false;
   let reviewPaused = false;
   let evalCache = [];
   let state = OthelloEngine.createInitialState();
   let lastFlipSet = new Set();
+  let newGameConfirming = false;
+  let newGameConfirmTimer = null;
+  let lastClearedGame = null;
 
   // Study mode state
   let studyGame = null;
@@ -130,17 +134,45 @@ const OthelloApp = (() => {
 
   let toastTimer = null;
   let toastHideTimer = null;
-  function showToast(text, anchorEl) {
+  function hideToastNow() {
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+    if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    if (!appToast) return;
+    appToast.classList.remove('is-hiding');
+    try {
+      if (appToast.matches(':popover-open')) appToast.hidePopover();
+    } catch {
+      appToast.style.display = 'none';
+    }
+  }
+
+  function showToast(text, anchorEl, options) {
     if (!appToast) return;
     if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+    const opts = options || {};
+    const duration = Number(opts.duration) > 0 ? Number(opts.duration) : (opts.action ? 5000 : 1800);
     appToast.classList.remove('is-hiding');
-    appToast.textContent = text;
+    while (appToast.firstChild) appToast.removeChild(appToast.firstChild);
+    const msgSpan = document.createElement('span');
+    msgSpan.textContent = text;
+    appToast.appendChild(msgSpan);
+    if (opts.action && typeof opts.action.onClick === 'function') {
+      const actBtn = document.createElement('button');
+      actBtn.type = 'button';
+      actBtn.className = 'toast-action-btn';
+      actBtn.textContent = opts.action.label || t('undo');
+      actBtn.onclick = () => {
+        hideToastNow();
+        opts.action.onClick();
+      };
+      appToast.appendChild(actBtn);
+    }
     try {
       if (appToast.matches(':popover-open')) appToast.hidePopover();
       appToast.showPopover();
     } catch {
-      appToast.style.display = 'block';
+      appToast.style.display = 'inline-flex';
     }
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -167,7 +199,7 @@ const OthelloApp = (() => {
         appToast.classList.remove('is-hiding');
         try { appToast.hidePopover(); } catch { appToast.style.display = 'none'; }
       }, 180);
-    }, 1620);
+    }, Math.max(400, duration - 180));
   }
 
   let errorShown = false;
@@ -269,6 +301,10 @@ const OthelloApp = (() => {
       const k = node.dataset.text;
       if (dict[k]) node.textContent = dict[k];
     }
+    if (newGameConfirming) {
+      const lbl = el('newGameBtn')?.querySelector('.btn-label');
+      if (lbl) lbl.textContent = t('confirmNewGame');
+    }
     updateModeUI();
     updateStatusUI();
     updatePvpUI();
@@ -351,6 +387,7 @@ const OthelloApp = (() => {
       evalSignal.aborted = true;
       evalSignal = null;
     }
+    evalPending = false;
     evalSeq++;
   }
 
@@ -367,14 +404,22 @@ const OthelloApp = (() => {
     if (typeof OthelloAI.evaluateMovesAsync !== 'function') return;
     const sig = { aborted: false };
     evalSignal = sig;
+    evalPending = true;
     const seq = ++evalSeq;
     const snapshot = OthelloEngine.cloneState(cur);
     const prof = evalSpeed || 'deep';
     OthelloAI.evaluateMovesAsync(snapshot, 6, { profile: prof, signal: sig, opponentLevel: oppLevel }).then(list => {
       if (sig.aborted || seq !== evalSeq || !showEval || !canUseEval() || !list) return;
+      evalPending = false;
       evalCache = list;
       renderBoard();
-    }).catch(() => {});
+      updateStatusUI();
+    }).catch(() => {
+      if (seq === evalSeq) {
+        evalPending = false;
+        updateStatusUI();
+      }
+    });
   }
 
   function renderBoard() {
@@ -581,8 +626,12 @@ const OthelloApp = (() => {
     } else {
       text = cur.turn === OthelloEngine.BLACK ? t('turnBlack') : t('turnWhite');
     }
-    if (showEval && !cur.over && !aiThinking && mode !== 'setup' && evalCache.length > 0 && evalCache.some(e => e.exact)) {
-      text += ' · ' + t('evalExactNote');
+    if (showEval && !cur.over && !aiThinking && mode !== 'setup') {
+      if (evalPending) {
+        text += ' · ' + t('evalCalculating');
+      } else if (evalCache.length > 0 && evalCache.some(e => e.exact)) {
+        text += ' · ' + t('evalExactNote');
+      }
     }
     el('statusText').textContent = text;
 
@@ -625,12 +674,14 @@ const OthelloApp = (() => {
     for (let i = state.redoStack.length - 1; i >= 0; i--) timeline.push(state.redoStack[i]);
 
     if (timeline.length <= 1) {
+      box.classList.add('is-empty');
       const span = document.createElement('span');
       span.className = 'move-log-empty';
       span.textContent = t('moveLogEmpty');
       box.appendChild(span);
       return;
     }
+    box.classList.remove('is-empty');
 
     const startChip = document.createElement('button');
     startChip.type = 'button';
@@ -663,6 +714,7 @@ const OthelloApp = (() => {
 
   function jumpToPly(targetIdx) {
     if (mode === 'online' || aiThinking) return;
+    resetNewGameConfirm();
     clearAiTimer();
     let curIdx = state.history.length;
     while (curIdx > targetIdx) {
@@ -775,7 +827,28 @@ const OthelloApp = (() => {
         el('studyStatus').textContent = t('studyGuessRight');
         renderAll();
       } else {
-        el('studyStatus').textContent = t('studyGuessWrong');
+        let wrongMsg = t('studyGuessWrong');
+        const curSt = studyStates[studyPly];
+        const expectedCoord = OthelloEngine.algToCoord(expectedAlg);
+        if (curSt && expectedCoord) {
+          const evals = evalCache.length > 0
+            ? evalCache
+            : OthelloAI.evaluateMoves(curSt, 2, { maxMs: 25, opponentLevel: 6 });
+          const expIdx = OthelloEngine.indexOf(expectedCoord.r, expectedCoord.c);
+          const clkIdx = OthelloEngine.indexOf(r, c);
+          const expEv = evals.find(e => e.idx === expIdx);
+          const clkEv = evals.find(e => e.idx === clkIdx);
+          if (expEv && clkEv) {
+            if (expEv.exact && clkEv.exact && Number.isFinite(expEv.discDiff) && Number.isFinite(clkEv.discDiff)) {
+              const diffLoss = Math.max(0, Math.round(expEv.discDiff - clkEv.discDiff));
+              if (diffLoss > 0) wrongMsg = t('studyGuessWrongDiff').replace('{n}', String(diffLoss));
+            } else if (Number.isFinite(expEv.winPct) && Number.isFinite(clkEv.winPct)) {
+              const pctLoss = Math.max(0, Math.round(expEv.winPct - clkEv.winPct));
+              if (pctLoss >= 2) wrongMsg = t('studyGuessWrongPct').replace('{n}', String(pctLoss));
+            }
+          }
+        }
+        el('studyStatus').textContent = wrongMsg;
       }
       return;
     }
@@ -802,6 +875,7 @@ const OthelloApp = (() => {
     // Playing a move from a reviewed past ply branches cleanly & resumes normal play
     const res = OthelloEngine.applyMove(state, r, c);
     if (!res.ok) return;
+    resetNewGameConfirm();
     reviewPaused = false;
     state = res.state;
     lastFlipSet = new Set(res.move.flips);
@@ -810,7 +884,67 @@ const OthelloApp = (() => {
     maybeScheduleAI();
   }
 
-  function startNewGame() {
+  function resetNewGameConfirm() {
+    if (newGameConfirmTimer) {
+      clearTimeout(newGameConfirmTimer);
+      newGameConfirmTimer = null;
+    }
+    if (!newGameConfirming) return;
+    newGameConfirming = false;
+    const btn = el('newGameBtn');
+    if (btn) {
+      btn.classList.remove('is-confirming');
+      btn.removeAttribute('data-confirming');
+      const lbl = btn.querySelector('.btn-label');
+      if (lbl) lbl.textContent = t('newGameShort');
+    }
+  }
+
+  function restoreLastClearedGame() {
+    if (!lastClearedGame) return;
+    const saved = lastClearedGame;
+    lastClearedGame = null;
+    clearAiTimer();
+    stopStudyAuto();
+    resetNewGameConfirm();
+    mode = saved.mode;
+    humanSide = saved.humanSide;
+    reviewPaused = saved.reviewPaused;
+    studyReturnBackup = saved.studyReturnBackup;
+    state = saved.state;
+    lastFlipSet = new Set();
+    renderAll();
+    showToast(t('gameRestored'), el('newGameBtn'));
+    maybeScheduleAI();
+  }
+
+  function startNewGame(anchorEl) {
+    const needsConfirm = (mode === 'ai' || mode === 'local') && state.moveNumber > 0 && !state.over;
+    if (needsConfirm && !newGameConfirming) {
+      newGameConfirming = true;
+      const btn = el('newGameBtn');
+      if (btn) {
+        btn.classList.add('is-confirming');
+        btn.setAttribute('data-confirming', '1');
+        const lbl = btn.querySelector('.btn-label');
+        if (lbl) lbl.textContent = t('confirmNewGame');
+      }
+      if (newGameConfirmTimer) clearTimeout(newGameConfirmTimer);
+      newGameConfirmTimer = setTimeout(() => resetNewGameConfirm(), 4000);
+      showToast(t('newGameConfirmHint'), anchorEl || btn, { duration: 3800 });
+      return;
+    }
+
+    const clearedSnapshot = needsConfirm
+      ? {
+          state: OthelloEngine.cloneState(state),
+          mode,
+          humanSide,
+          reviewPaused,
+          studyReturnBackup
+        }
+      : null;
+    resetNewGameConfirm();
     clearAiTimer();
     stopStudyAuto();
     reviewPaused = false;
@@ -834,10 +968,18 @@ const OthelloApp = (() => {
     if (mode === 'study' || mode === 'setup') mode = 'ai';
     state = OthelloEngine.createInitialState();
     renderAll();
+    if (clearedSnapshot) {
+      lastClearedGame = clearedSnapshot;
+      showToast(t('newGameStarted'), anchorEl || el('newGameBtn'), {
+        duration: 5000,
+        action: { label: t('undoClear'), onClick: () => restoreLastClearedGame() }
+      });
+    }
     maybeScheduleAI();
   }
 
   function switchMode(nextMode) {
+    resetNewGameConfirm();
     clearAiTimer();
     stopStudyAuto();
     reviewPaused = false;
@@ -1519,6 +1661,22 @@ const OthelloApp = (() => {
       if (ev.key === '?' && !openDialog) {
         ev.preventDefault();
         helpDialog.showModal();
+      } else if (!openDialog && ev.key === 'ArrowLeft') {
+        if (mode === 'study' && !el('studyPrevBtn').disabled) {
+          ev.preventDefault();
+          el('studyPrevBtn').click();
+        } else if ((mode === 'ai' || mode === 'local') && !el('undoBtn').disabled) {
+          ev.preventDefault();
+          el('undoBtn').click();
+        }
+      } else if (!openDialog && ev.key === 'ArrowRight') {
+        if (mode === 'study' && !el('studyNextBtn').disabled) {
+          ev.preventDefault();
+          el('studyNextBtn').click();
+        } else if ((mode === 'ai' || mode === 'local') && !el('redoBtn').disabled) {
+          ev.preventDefault();
+          el('redoBtn').click();
+        }
       }
     });
 
@@ -1591,6 +1749,7 @@ const OthelloApp = (() => {
     // Joined Action Bar
     el('undoBtn').onclick = () => {
       if ((mode !== 'ai' && mode !== 'local') || aiThinking) return;
+      resetNewGameConfirm();
       const res = OthelloEngine.undo(state);
       if (!res.ok) return;
       state = res.state;
@@ -1601,6 +1760,7 @@ const OthelloApp = (() => {
 
     el('redoBtn').onclick = () => {
       if ((mode !== 'ai' && mode !== 'local') || aiThinking) return;
+      resetNewGameConfirm();
       const res = OthelloEngine.redo(state);
       if (!res.ok) return;
       state = res.state;
@@ -1611,6 +1771,7 @@ const OthelloApp = (() => {
 
     el('swapBtn').onclick = () => {
       if (mode !== 'ai' || aiThinking) return;
+      resetNewGameConfirm();
       humanSide = OthelloEngine.opponent(humanSide);
       reviewPaused = false;
       renderAll();
@@ -1623,7 +1784,7 @@ const OthelloApp = (() => {
       renderAll();
     };
 
-    el('newGameBtn').onclick = () => startNewGame();
+    el('newGameBtn').onclick = e => startNewGame(e.currentTarget);
 
     el('resumeAiBtn').onclick = () => {
       reviewPaused = false;

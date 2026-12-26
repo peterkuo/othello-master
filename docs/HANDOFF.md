@@ -1,12 +1,20 @@
 # Othello Master（黑白棋大師）專案交接現況
 
-> 最後更新：2026-12-25｜現行版本：`v002`｜授權：`GPL-3.0-or-later`
+> 最後更新：2026-12-26｜現行版本：`v003`｜授權：`GPL-3.0-or-later`
 > 正式站：https://peterkuo.github.io/othello-master/
 > 閱讀順序：`AGENTS.md` → `docs/HANDOFF.md` → `docs/KNOWLEDGE.md` → `../webapp-kit/docs/KNOWLEDGE-TWO-PLAYER.md`
 
 ## 目前狀態
 
-- **已完成 `v002`（R2 規範升級、UI 打磨與 CI 發布）**：
+- **已完成 `v003`（依 `docs/REVIEW.md` 完成 Top 3 與關鍵防誤觸／首屏優化）**：
+  - **Top 1 防誤觸雙保險（`#newGameBtn` / R098 / R099）**：對局進行中（`moveNumber > 0 && !over`）點擊「↺ 新一局」改為 4 秒兩段式確認（紅底 `確定新局？` + Top Layer Toast 提示），確認重開後仍暫存 `lastClearedGame` 並顯示 5 秒帶「復原上局」按鈕的 Top Layer Toast，100% 防止拇指誤觸洗白棋譜。
+  - **Top 2 首屏 80/20 減法與回饋**：將低頻 `#language` 收進 `#helpDialog` 偏好設定頂部（釋放手機頂列與桌機右欄寬度）；`#quickShareBtn` 右彎箭頭改為標準三點連線分享圖示；手機直式未落子前隱藏空 `#moveLog` 占位條；`computeEvalIfNeeded()` 等待 Egaroucid WASM 精算期間於 `#statusText` 顯示 `· 精算中…`；補上鍵盤 `←` / `→` 支援打譜步進與對局悔棋／前進。
+  - **Top 3 放大 Egaroucid 大師賣點與文件對齊**：18 語系 `lv6` 明確標示 `(Egaroucid)`、補齊 8 組新增 i18n 鍵值；修正 `README.md` 準確說明 L1–L5（Bitboard）與 L6／`◎ 評估`（Egaroucid WASM）分工；名局打譜「猜下一手」猜錯時依評估計算並顯示「比正解少賺 N 子／勝率低約 N%」回饋。
+  - 重建 `v003` 單檔離線版 `offline.html`。
+- **驗收狀態（`v003`）**：
+  - `node --test tools/verify.mjs tests/othello-master.test.mjs`：**24/24 PASS**（含 Egaroucid WASM L6 vs L5、18 語系完整性與 `offline.html` 一致性）。
+  - `stability-lint othello-master`：**0 error(s), 0 warn(s)**；`stability-smoke othello-master`：**5/5 gates PASS**。
+- **既有基礎（`v002`）**：
   - 保留單執行緒 **Egaroucid for Web WASM** 引擎於背景 Web Worker（免 COOP/COEP），搭配 `lite-ai.js` L1–L5 校準輕量備援；L6 與 `◎ 評估` 全火力跑 Egaroucid（含 `_calc_value` 精確殘局子差與 `opponentLevel` 勝率換算）。
   - 升級最新 `webapp-kit` 規範（`d6540e5`）：四層 `docs/KNOWLEDGE.md`（≤ 150 行）、Open Graph metadata、共用 CSS Design Tokens（`--bg`/`--surface`/`--ink`/`--accent`/`--line`/`--radius`/`--tap-min: 44px`）、`@media (prefers-reduced-motion: reduce)`、`:focus-visible`、WCAG AA 對比度強化（`--muted: #5a544a`、`wood` 座標 `#281b0b`）。
   - 實作 **R053 分享按鈕 `#shareAppBtn`**（置於主頁右上角分享彈窗頂端，優先 `navigator.share`，不支援時降級複製乾淨正式網址並顯示 1.8s 不擠動版面 Toast，18 語系翻譯補齊）。
