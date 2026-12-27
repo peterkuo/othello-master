@@ -6,6 +6,12 @@
 
 ## 目前狀態
 
+- **已完成 `v004`（2026-12-27 Wave 2 棋類修繕對齊，保留全部 Egaroucid WASM AI 強度與 `v003` 獨有 UX）**：
+  - **手機 `390×844` 5 層 Flex 重構（修復 `101px` 巨柱按鈕與 `74px` 頂列）**：`main` 由 Grid `minmax(0,1fr)` 改為 `display: flex; flex-direction: column;`（`.topbar` `44px` → `.status-stack` → `.board-stage` `flex: 0 0 auto` → `.move-log` `flex: 1 1 auto` → `#playBar` `flex: 0 0 auto; margin-top: auto` 鎖定 `44px`），解決開局空棋譜隱藏後按鈕被拉成 `101px` 巨柱的破版；狀態列→棋盤間距 `5px`、零重疊、0px 溢位（含 `de`/`ar` RTL）。
+  - **R163 護眼背景與功能區配色＋`#evalBar`**：偏好區新增 6 組校準色票＋自訂 `<input type="color" id="bgColorPicker">`（WCAG 亮度推導＋持久化至 `othello-master.prefs`，深色同步覆寫彈窗／徽章／錯誤列並微降棋盤亮度 `0.93`，保留既有 4 套棋盤主題 `#helpThemeSelect`）；新增零版面擠移細長勝率條 `#evalBar`（`evalShift: 0px`）。
+  - **合規清理**：`#helpDialog` 移為第一個 `<dialog>`（R111/R168）；`<footer>`（`<!-- web:install -->` 外）補靜態 `#otherApps` 連結至 `https://peterkuo.github.io/webApps/`（`offline.html` 保留）；`t()` 安全 fallback；18 語系補 9 個 key。**未動 `ai.js` / `lite-ai.js` / `vendor/egaroucid/*`；未盲跑 `sync-ui.mjs` 以防覆蓋 `v003` 獨有 UX。**
+  - **驗收（`v004`）**：`offline.html` 重建 PASS、`verify.mjs`+`othello-master.test.mjs` **24/24 PASS**（`L6 Egaroucid vs L5 Lite: Black 56-8 (+48), White 53-11 (+42)`）、`stability-lint` 0 error / 0 warn、`stability-smoke` 8/8 gates PASS、無頭 Edge CDP（`390×844` / `de` / `ar` / `1280×800` / `file://` `offline.html`）0 錯誤、0px 溢位。
+
 - **已完成 `v003`（依 `docs/REVIEW.md` 完成 Top 3 與關鍵防誤觸／首屏優化）**：
   - **Top 1 防誤觸雙保險（`#newGameBtn` / R098 / R099）**：對局進行中（`moveNumber > 0 && !over`）點擊「↺ 新一局」改為 4 秒兩段式確認（紅底 `確定新局？` + Top Layer Toast 提示），確認重開後仍暫存 `lastClearedGame` 並顯示 5 秒帶「復原上局」按鈕的 Top Layer Toast，100% 防止拇指誤觸洗白棋譜。
   - **Top 2 首屏 80/20 減法與回饋**：將低頻 `#language` 收進 `#helpDialog` 偏好設定頂部（釋放手機頂列與桌機右欄寬度）；`#quickShareBtn` 右彎箭頭改為標準三點連線分享圖示；手機直式未落子前隱藏空 `#moveLog` 占位條；`computeEvalIfNeeded()` 等待 Egaroucid WASM 精算期間於 `#statusText` 顯示 `· 精算中…`；補上鍵盤 `←` / `→` 支援打譜步進與對局悔棋／前進。

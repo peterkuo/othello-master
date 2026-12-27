@@ -10,6 +10,89 @@ const OthelloApp = (() => {
   const THEME_KEY = 'othello-master.theme';
   const CLEAN_PUBLIC_URL = 'https://peterkuo.github.io/othello-master/';
 
+  // R163: Eye-care background + functional chrome palettes
+  const BG_PRESETS = {
+    warm: { bg: '#f4f1e8', surface: '#fbf9f3', btn: '#e7e2d5', active: '#dcd5c4', ink: '#2c2a26', muted: '#5a544a', line: '#d6cfc0', accent: '#38574a', accentInk: '#ffffff', danger: '#9e3a32', dark: false },
+    parchment: { bg: '#dfd9cb', surface: '#e8e2d5', btn: '#d5cebe', active: '#c8c0ae', ink: '#27231e', muted: '#524b41', line: '#c4bba8', accent: '#355245', accentInk: '#ffffff', danger: '#962820', dark: false },
+    sage: { bg: '#d3dfd4', surface: '#dfe9e0', btn: '#c8d6c9', active: '#bacab9', ink: '#1e2820', muted: '#465448', line: '#b4c6b6', accent: '#2c5540', accentInk: '#ffffff', danger: '#962820', dark: false },
+    slate: { bg: '#d4dce3', surface: '#e0e7ed', btn: '#c8d2dc', active: '#b9c5d1', ink: '#1d252d', muted: '#47535f', line: '#b2beca', accent: '#2b4f6e', accentInk: '#ffffff', danger: '#962820', dark: false },
+    walnut: { bg: '#231f1b', surface: '#2e2923', btn: '#3a332b', active: '#473e34', ink: '#f3ece0', muted: '#c2b6a3', line: '#4d443a', accent: '#7da68d', accentInk: '#141c17', danger: '#d46058', dark: true },
+    charcoal: { bg: '#161918', surface: '#202523', btn: '#2a312e', active: '#353e3a', ink: '#eef1ed', muted: '#b1bbb5', line: '#3b4440', accent: '#7bb396', accentInk: '#111814', danger: '#d46058', dark: true }
+  };
+  const BG_SWATCH_KEYS = { warm: 'bgWarm', parchment: 'bgParchment', sage: 'bgSage', slate: 'bgSlate', walnut: 'bgWalnut', charcoal: 'bgCharcoal' };
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function rgbToHex(r, g, b) {
+    const c = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  function relLum([r, g, b]) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  }
+  function shiftRgb(rgb, d) { return [rgb[0] + d, rgb[1] + d, rgb[2] + d]; }
+  function deriveCustomPalette(hex) {
+    const rgb = hexToRgb(hex) || [244, 241, 232];
+    const dark = relLum(rgb) < 0.32;
+    return {
+      bg: rgbToHex(...rgb),
+      surface: rgbToHex(...shiftRgb(rgb, dark ? 14 : 11)),
+      btn: rgbToHex(...shiftRgb(rgb, dark ? 26 : -14)),
+      active: rgbToHex(...shiftRgb(rgb, dark ? 38 : -26)),
+      line: rgbToHex(...shiftRgb(rgb, dark ? 44 : -32)),
+      ink: dark ? '#f2f0eb' : '#1f1d1a',
+      muted: dark ? '#c2beb5' : '#4a4640',
+      accent: dark ? '#7cb396' : '#2f5242',
+      accentInk: dark ? '#101814' : '#ffffff',
+      danger: dark ? '#d46058' : '#9e3a32',
+      dark
+    };
+  }
+  function applyBgTheme(themeKey, customHex) {
+    const p = themeKey === 'custom' ? deriveCustomPalette(customHex) : (BG_PRESETS[themeKey] || BG_PRESETS.warm);
+    const root = document.documentElement.style;
+    root.setProperty('--bg', p.bg);
+    root.setProperty('--surface', p.surface);
+    root.setProperty('--btn', p.btn);
+    root.setProperty('--btn-active', p.active);
+    root.setProperty('--ink', p.ink);
+    root.setProperty('--muted', p.muted);
+    root.setProperty('--line', p.line);
+    root.setProperty('--accent', p.accent);
+    root.setProperty('--accent-ink', p.accentInk);
+    root.setProperty('--danger', p.danger);
+    document.body.dataset.bgDark = p.dark ? '1' : '0';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', p.bg);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.setAttribute('aria-checked', sw.dataset.bgTheme === themeKey ? 'true' : 'false');
+    }
+    if (el('bgColorPicker')) {
+      el('bgColorPicker').value = themeKey === 'custom' && /^#[0-9a-f]{6}$/i.test(customHex || '') ? customHex : p.bg;
+    }
+  }
+  function updateEvalBar() {
+    const bar = el('evalBar');
+    const fill = el('evalBarThinFill');
+    if (!bar || !fill) return;
+    const cur = activeBoardState();
+    if (!showEval || cur.over || aiThinking || mode === 'setup' || !canUseEval() || !evalCache.length) {
+      bar.hidden = true;
+      return;
+    }
+    const best = evalCache.reduce((a, b) => (b.winPct > a.winPct ? b : a), evalCache[0]);
+    const blackPct = cur.turn === OthelloEngine.BLACK ? best.winPct : (100 - best.winPct);
+    const pct = Math.max(2, Math.min(98, Math.round(blackPct)));
+    const isDesk = window.matchMedia && window.matchMedia('(min-width: 720px) and (orientation: landscape)').matches;
+    bar.hidden = false;
+    fill.style.width = isDesk ? '100%' : (pct + '%');
+    fill.style.height = isDesk ? (pct + '%') : '100%';
+  }
+
   const BOARD_THEMES = {
     classic: { felt: '#225e42', cell: '#246245', last: '#2e7553', grid: '#16422d', border: '#133a27', coord: '#b8d7c5', star: '#133a27' },
     wood:    { felt: '#d4b47c', cell: '#dcc08d', last: '#e7cf9e', grid: '#9a7846', border: '#7b5d32', coord: '#281b0b', star: '#7b5d32' },
@@ -31,7 +114,7 @@ const OthelloApp = (() => {
   const appToast = el('appToast');
 
   function safeReadPrefs() {
-    const defaults = { schemaVersion: PREFS_SCHEMA_VERSION, lang: null, sound: true, theme: 'classic', aiLevel: 4, evalSpeed: 'deep' };
+    const defaults = { schemaVersion: PREFS_SCHEMA_VERSION, lang: null, sound: true, theme: 'classic', aiLevel: 4, evalSpeed: 'deep', bgTheme: 'warm', bgCustom: '#f4f1e8' };
     try {
       const raw = localStorage.getItem(PREFS_KEY);
       if (raw) {
@@ -44,7 +127,9 @@ const OthelloApp = (() => {
             sound: typeof parsed.sound === 'boolean' ? parsed.sound : true,
             theme: typeof parsed.theme === 'string' && BOARD_THEMES[parsed.theme] ? parsed.theme : 'classic',
             aiLevel: Number.isInteger(lvl) && lvl >= 1 && lvl <= 6 ? lvl : 4,
-            evalSpeed: Object.hasOwn(EVAL_BUDGET, parsed.evalSpeed) ? parsed.evalSpeed : 'deep'
+            evalSpeed: Object.hasOwn(EVAL_BUDGET, parsed.evalSpeed) ? parsed.evalSpeed : 'deep',
+            bgTheme: parsed.bgTheme === 'custom' || (typeof parsed.bgTheme === 'string' && Object.hasOwn(BG_PRESETS, parsed.bgTheme)) ? parsed.bgTheme : 'warm',
+            bgCustom: typeof parsed.bgCustom === 'string' && /^#[0-9a-f]{6}$/i.test(parsed.bgCustom) ? parsed.bgCustom : '#f4f1e8'
           };
         }
       }
@@ -69,7 +154,9 @@ const OthelloApp = (() => {
         sound: Boolean(soundEnabled),
         theme: BOARD_THEMES[boardTheme] ? boardTheme : 'classic',
         aiLevel: Math.max(1, Math.min(6, Math.round(Number(aiLevel) || 4))),
-        evalSpeed: Object.hasOwn(EVAL_BUDGET, evalSpeed) ? evalSpeed : 'deep'
+        evalSpeed: Object.hasOwn(EVAL_BUDGET, evalSpeed) ? evalSpeed : 'deep',
+        bgTheme,
+        bgCustom
       };
       localStorage.setItem(PREFS_KEY, JSON.stringify(payload));
     } catch {}
@@ -86,6 +173,8 @@ const OthelloApp = (() => {
   let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang')) || savedPrefs.lang;
   let soundEnabled = savedPrefs.sound;
   let boardTheme = savedPrefs.theme;
+  let bgTheme = savedPrefs.bgTheme || 'warm';
+  let bgCustom = savedPrefs.bgCustom || '#f4f1e8';
 
   let mode = 'ai'; // 'ai' | 'local' | 'online' | 'study' | 'setup'
   let aiLevel = savedPrefs.aiLevel;
@@ -252,7 +341,7 @@ const OthelloApp = (() => {
 
   function t(key) {
     const dict = messages[currentLang()] || messages.en;
-    return dict[key] || messages.en[key] || key;
+    return dict[key] || (messages.en && messages.en[key]) || '';
   }
 
   function applyTheme(themeKey) {
@@ -435,6 +524,7 @@ const OthelloApp = (() => {
         : [];
     const legalMap = new Map(legalMoves.map(m => [m.idx, m]));
     const evalMap = new Map(evalCache.map(e => [e.idx, e]));
+    updateEvalBar();
 
     while (boardSvg.firstChild) boardSvg.removeChild(boardSvg.firstChild);
 
@@ -1923,7 +2013,29 @@ const OthelloApp = (() => {
     el('levelSelect').value = String(aiLevel);
     el('evalSpeedSelect').value = evalSpeed;
     applyTheme(boardTheme);
+    applyBgTheme(bgTheme, bgCustom);
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      sw.addEventListener('click', () => {
+        bgTheme = sw.dataset.bgTheme || 'warm';
+        safeSavePrefs();
+        applyBgTheme(bgTheme, bgCustom);
+      });
+    }
+    if (el('bgColorPicker')) {
+      el('bgColorPicker').addEventListener('input', () => {
+        bgTheme = 'custom';
+        bgCustom = el('bgColorPicker').value;
+        safeSavePrefs();
+        applyBgTheme('custom', bgCustom);
+      });
+    }
     translate();
+    for (const sw of document.querySelectorAll('.bg-swatch')) {
+      const lbl = t(BG_SWATCH_KEYS[sw.dataset.bgTheme] || 'bgWarm');
+      if (lbl) { sw.setAttribute('aria-label', lbl); sw.title = lbl; }
+    }
+    if (el('bgThemeSwatches')) el('bgThemeSwatches').setAttribute('aria-label', t('bgThemeLabel'));
+    if (el('bgColorPicker')) { el('bgColorPicker').setAttribute('aria-label', t('bgCustom')); el('bgColorPicker').title = t('bgCustom'); }
 
     const params = new URLSearchParams(location.search);
     const roomParam = OthelloP2P.sanitizeRoomCode(params.get('room'));

@@ -85,6 +85,7 @@
 
     <section class="board-stage" aria-label="Othello Board">
       <div id="boardWrap" class="board-wrap" data-theme="classic" dir="ltr">
+        <div id="evalBar" class="board-eval-bar" hidden aria-hidden="true"><div id="evalBarThinFill" class="board-eval-bar-fill"></div></div>
         <svg id="boardSvg" class="board-svg" viewBox="0 0 440 440" role="grid" aria-label="Othello 8x8 board"></svg>
       </div>
     </section>
@@ -186,6 +187,82 @@
       <p id="studyStatus" class="inline-status" role="status"></p>
     </section>
   </main>
+
+  <!-- Help Dialog (first dialog for consistent modal/update lookup) -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" class="icon-close" aria-label="Close">×</button>
+    </form>
+    <section class="pref-box">
+      <h3 data-text="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <span data-text="language">Language</span>
+        <select id="language" aria-label="Language"></select>
+      </div>
+      <label class="toggle-row">
+        <span data-text="soundLabel">Disc click sound</span>
+        <input id="soundToggle" type="checkbox" checked>
+      </label>
+      <div class="pref-row">
+        <span data-text="boardThemeLabel">Board theme</span>
+        <select id="helpThemeSelect" aria-label="Board theme">
+          <option value="classic" data-text="themeClassic">Classic Green</option>
+          <option value="wood" data-text="themeWood">Warm Wood</option>
+          <option value="slate" data-text="themeSlate">Soft Warm Gray</option>
+          <option value="dark" data-text="themeDark">Night Dark</option>
+        </select>
+      </div>
+      <div class="pref-row pref-row-stack">
+        <span data-text="bgThemeLabel">Page background</span>
+        <div class="bg-theme-controls">
+          <div id="bgThemeSwatches" class="bg-swatches" role="radiogroup" aria-label="Page background">
+            <button type="button" class="bg-swatch" data-bg-theme="warm" style="background:#f4f1e8" aria-label="Warm ivory"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="parchment" style="background:#dfd9cb" aria-label="Parchment"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="sage" style="background:#d3dfd4" aria-label="Sage green"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="slate" style="background:#d4dce3" aria-label="Mist blue"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="walnut" style="background:#231f1b" aria-label="Study dark wood"></button>
+            <button type="button" class="bg-swatch" data-bg-theme="charcoal" style="background:#161918" aria-label="Midnight charcoal"></button>
+          </div>
+          <label class="bg-custom-label">
+            <input id="bgColorPicker" type="color" value="#f4f1e8" aria-label="Custom color">
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <h3 data-text="rulesTitle">Rules</h3>
+    <p data-text="rulesText"></p>
+    <h3 data-text="evalHelpTitle">Evaluation guide</h3>
+    <p data-text="evalHelpText"></p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="othello-master.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · GNU GPL-3.0-or-later (Egaroucid WASM)</a>
+      <p class="other-apps"><a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">View more apps by TaiOne ↗</a></p>
+    </footer>
+  </dialog>
 
   <!-- Modes Menu Dialog -->
   <dialog id="modesDialog" aria-labelledby="modesDialogTitle">
@@ -379,65 +456,6 @@
         </div>
       </div>
     </div>
-  </dialog>
-
-  <!-- Help Dialog -->
-  <dialog id="helpDialog" aria-labelledby="guide">
-    <form method="dialog" class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="submit" class="icon-close" aria-label="Close">×</button>
-    </form>
-    <h3 data-text="rulesTitle">Rules</h3>
-    <p data-text="rulesText"></p>
-    <h3 data-text="evalHelpTitle">Evaluation guide</h3>
-    <p data-text="evalHelpText"></p>
-
-    <section class="pref-box">
-      <h3 data-text="prefsTitle">Preferences</h3>
-      <div class="pref-row">
-        <span data-text="language">Language</span>
-        <select id="language" aria-label="Language"></select>
-      </div>
-      <label class="toggle-row">
-        <span data-text="soundLabel">Disc click sound</span>
-        <input id="soundToggle" type="checkbox" checked>
-      </label>
-      <div class="pref-row">
-        <span data-text="boardThemeLabel">Board theme</span>
-        <select id="helpThemeSelect" aria-label="Board theme">
-          <option value="classic" data-text="themeClassic">Classic Green</option>
-          <option value="wood" data-text="themeWood">Warm Wood</option>
-          <option value="slate" data-text="themeSlate">Soft Warm Gray</option>
-          <option value="dark" data-text="themeDark">Night Dark</option>
-        </select>
-      </div>
-    </section>
-
-    <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="othello-master.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
-    <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · GNU GPL-3.0-or-later (Egaroucid WASM)</a>
-    </footer>
   </dialog>
 
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
