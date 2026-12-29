@@ -1,5 +1,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gzipSync as compress } from 'node:zlib';
+
+// The published HTML embeds gzip streams created on Windows (RFC 1952 OS = 10).
+// Pin this metadata byte so the same payload rebuilds byte-for-byte on Linux.
+function gzipSync(data, options) {
+  const stream = compress(data, options);
+  stream[9] = 10;
+  return stream;
+}
 import { pathToFileURL } from 'node:url';
 
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
