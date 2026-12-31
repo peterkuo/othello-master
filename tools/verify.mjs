@@ -39,7 +39,7 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('version.js').trim()));
   const withoutEmbed = html
     .replace(/window\.__OTHELLO_MASTER_EMBED__ = [\s\S]*?;\n<\/script>/, '</script>')
-    .replace('href="https://peterkuo.github.io/webApps/"', '');
+    .replace('href="https://peterkuo.github.io/webApps/"', '').replace(/href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/[^"]*"/g, '');
   assert.doesNotMatch(withoutEmbed, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);

@@ -205,7 +205,8 @@ const messages = {
     "gameRestored": "Previous game restored.",
     "evalCalculating": "Calculating…",
     "studyGuessWrongDiff": "Not the book move (−{n} discs vs. book).",
-    "studyGuessWrongPct": "Not the book move (−{n}% win rate vs. book)."
+    "studyGuessWrongPct": "Not the book move (−{n}% win rate vs. book).",
+    "feedback": "Report issue / suggestion / wish"
   },
   "zh-TW": {
     "bgThemeLabel": "護眼背景配色",
@@ -411,7 +412,8 @@ const messages = {
     "gameRestored": "已復原上一局。",
     "evalCalculating": "精算中…",
     "studyGuessWrongDiff": "這手不是譜著（比正解少賺 {n} 子）。",
-    "studyGuessWrongPct": "這手不是譜著（勝率低約 {n}%）。"
+    "studyGuessWrongPct": "這手不是譜著（勝率低約 {n}%）。",
+    "feedback": "回報問題／建議／敲碗"
   },
   "zh-CN": {
     "bgThemeLabel": "护眼背景配色",
@@ -617,7 +619,8 @@ const messages = {
     "gameRestored": "已恢复上一局。",
     "evalCalculating": "精算中…",
     "studyGuessWrongDiff": "这手不是谱着（比正解少赚 {n} 子）。",
-    "studyGuessWrongPct": "这手不是谱着（胜率低约 {n}%）。"
+    "studyGuessWrongPct": "这手不是谱着（胜率低约 {n}%）。",
+    "feedback": "反馈问题／建议／许愿"
   },
   "ja": {
     "bgThemeLabel": "背景テーマ",
@@ -823,7 +826,8 @@ const messages = {
     "gameRestored": "前の対局を復元しました。",
     "evalCalculating": "精密計算中…",
     "studyGuessWrongDiff": "定石手ではありません（正解より {n} 石損）。",
-    "studyGuessWrongPct": "定石手ではありません（勝率が約 {n}% 低下）。"
+    "studyGuessWrongPct": "定石手ではありません（勝率が約 {n}% 低下）。",
+    "feedback": "不具合報告・ご提案・リクエスト"
   },
   "ko": {
     "bgThemeLabel": "배경 색상",
@@ -1029,7 +1033,8 @@ const messages = {
     "gameRestored": "이전 대국을 복원했습니다.",
     "evalCalculating": "정밀 계산 중…",
     "studyGuessWrongDiff": "정석이 아닙니다 (정답 대비 -{n}돌).",
-    "studyGuessWrongPct": "정석이 아닙니다 (승률 약 {n}% 하락)."
+    "studyGuessWrongPct": "정석이 아닙니다 (승률 약 {n}% 하락).",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청"
   },
   "es": {
     "bgThemeLabel": "Fondo de página",
@@ -1235,7 +1240,8 @@ const messages = {
     "gameRestored": "Partida anterior restaurada.",
     "evalCalculating": "Calculando…",
     "studyGuessWrongDiff": "No es la jugada del libro (−{n} fichas).",
-    "studyGuessWrongPct": "No es la jugada del libro (−{n}% de victoria)."
+    "studyGuessWrongPct": "No es la jugada del libro (−{n}% de victoria).",
+    "feedback": "Reportar problema / sugerencia / idea"
   },
   "pt": {
     "bgThemeLabel": "Fundo da página",
@@ -1441,7 +1447,8 @@ const messages = {
     "gameRestored": "Partida anterior restaurada.",
     "evalCalculating": "Calculando…",
     "studyGuessWrongDiff": "Não é a jogada do livro (−{n} peças).",
-    "studyGuessWrongPct": "Não é a jogada do livro (−{n}% de vitória)."
+    "studyGuessWrongPct": "Não é a jogada do livro (−{n}% de vitória).",
+    "feedback": "Relatar problema / sugestão / ideia"
   },
   "fr": {
     "bgThemeLabel": "Fond de page",
@@ -1647,7 +1654,8 @@ const messages = {
     "gameRestored": "Partie précédente restaurée.",
     "evalCalculating": "Calcul en cours…",
     "studyGuessWrongDiff": "Pas le coup théorique (−{n} pions).",
-    "studyGuessWrongPct": "Pas le coup théorique (−{n}% de gain)."
+    "studyGuessWrongPct": "Pas le coup théorique (−{n}% de gain).",
+    "feedback": "Signaler un bug / suggestion / idée"
   },
   "de": {
     "bgThemeLabel": "Seitenhintergrund",
@@ -1853,7 +1861,8 @@ const messages = {
     "gameRestored": "Vorherige Partie wiederhergestellt.",
     "evalCalculating": "Berechne…",
     "studyGuessWrongDiff": "Nicht der Buchzug (−{n} Steine).",
-    "studyGuessWrongPct": "Nicht der Buchzug (−{n}% Gewinnchance)."
+    "studyGuessWrongPct": "Nicht der Buchzug (−{n}% Gewinnchance).",
+    "feedback": "Problem melden / Vorschlag / Wunsch"
   },
   "it": {
     "bgThemeLabel": "Sfondo pagina",
@@ -2059,7 +2068,8 @@ const messages = {
     "gameRestored": "Partita precedente ripristinata.",
     "evalCalculating": "Calcolo in corso…",
     "studyGuessWrongDiff": "Non è la mossa del libro (−{n} pedine).",
-    "studyGuessWrongPct": "Non è la mossa del libro (−{n}% di vittoria)."
+    "studyGuessWrongPct": "Non è la mossa del libro (−{n}% di vittoria).",
+    "feedback": "Segnala problema / suggerimento / idea"
   },
   "ru": {
     "bgThemeLabel": "Фон страницы",
@@ -2265,7 +2275,8 @@ const messages = {
     "gameRestored": "Предыдущая партия восстановлена.",
     "evalCalculating": "Точный расчёт…",
     "studyGuessWrongDiff": "Не книжный ход (−{n} фишек к лучшему).",
-    "studyGuessWrongPct": "Не книжный ход (−{n}% шансов на победу)."
+    "studyGuessWrongPct": "Не книжный ход (−{n}% шансов на победу).",
+    "feedback": "Сообщить о проблеме / идея / пожелание"
   },
   "tr": {
     "bgThemeLabel": "Sayfa arka planı",
@@ -2471,7 +2482,8 @@ const messages = {
     "gameRestored": "Önceki oyun geri yüklendi.",
     "evalCalculating": "Hesaplanıyor…",
     "studyGuessWrongDiff": "Kitap hamlesi değil (−{n} taş fark).",
-    "studyGuessWrongPct": "Kitap hamlesi değil (−{n}% kazanma şansı)."
+    "studyGuessWrongPct": "Kitap hamlesi değil (−{n}% kazanma şansı).",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği"
   },
   "ar": {
     "bgThemeLabel": "خلفية الصفحة",
@@ -2677,7 +2689,8 @@ const messages = {
     "gameRestored": "تمت استعادة اللعبة السابقة.",
     "evalCalculating": "جارٍ الحساب الدقيق…",
     "studyGuessWrongDiff": "ليست نقلة الكتاب (−{n} أقراص مقارنة بالأفضل).",
-    "studyGuessWrongPct": "ليست نقلة الكتاب (−{n}% من فرصة الفوز)."
+    "studyGuessWrongPct": "ليست نقلة الكتاب (−{n}% من فرصة الفوز).",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية"
   },
   "hi": {
     "bgThemeLabel": "पृष्ठ पृष्ठभूमि",
@@ -2883,7 +2896,8 @@ const messages = {
     "gameRestored": "पिछला खेल बहाल किया गया।",
     "evalCalculating": "सटीक गणना…",
     "studyGuessWrongDiff": "यह सही चाल नहीं है (सर्वोत्तम से −{n} गोटियाँ)।",
-    "studyGuessWrongPct": "यह सही चाल नहीं है (जीत की संभावना −{n}%)।"
+    "studyGuessWrongPct": "यह सही चाल नहीं है (जीत की संभावना −{n}%)।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध"
   },
   "bn": {
     "bgThemeLabel": "পৃষ্ঠার পটভূমি",
@@ -3089,7 +3103,8 @@ const messages = {
     "gameRestored": "আগের খেলা পুনরুদ্ধার করা হয়েছে।",
     "evalCalculating": "হিসাব চলছে…",
     "studyGuessWrongDiff": "এটি বইয়ের চাল নয় (সেরা চালের তুলনায় −{n} গুটি)।",
-    "studyGuessWrongPct": "এটি বইয়ের চাল নয় (জয়ের হার −{n}%)।"
+    "studyGuessWrongPct": "এটি বইয়ের চাল নয় (জয়ের হার −{n}%)।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ"
   },
   "id": {
     "bgThemeLabel": "Latar halaman",
@@ -3295,7 +3310,8 @@ const messages = {
     "gameRestored": "Permainan sebelumnya dipulihkan.",
     "evalCalculating": "Menghitung…",
     "studyGuessWrongDiff": "Bukan langkah buku (−{n} keping dari terbaik).",
-    "studyGuessWrongPct": "Bukan langkah buku (−{n}% peluang menang)."
+    "studyGuessWrongPct": "Bukan langkah buku (−{n}% peluang menang).",
+    "feedback": "Laporkan masalah / saran / ide aplikasi"
   },
   "vi": {
     "bgThemeLabel": "Nền trang",
@@ -3501,7 +3517,8 @@ const messages = {
     "gameRestored": "Đã khôi phục ván trước.",
     "evalCalculating": "Đang tính sâu…",
     "studyGuessWrongDiff": "Chưa phải nước chuẩn (kém {n} quân so với nước chuẩn).",
-    "studyGuessWrongPct": "Chưa phải nước chuẩn (tỉ lệ thắng thấp hơn {n}%)."
+    "studyGuessWrongPct": "Chưa phải nước chuẩn (tỉ lệ thắng thấp hơn {n}%).",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng"
   },
   "th": {
     "bgThemeLabel": "สีพื้นหลังหน้า",
@@ -3707,7 +3724,8 @@ const messages = {
     "gameRestored": "กู้คืนเกมก่อนหน้าแล้ว",
     "evalCalculating": "กำลังคำนวณ…",
     "studyGuessWrongDiff": "ไม่ใช่ตาเดินมาตรฐาน (เสียเปรียบ {n} หมาก)",
-    "studyGuessWrongPct": "ไม่ใช่ตาเดินมาตรฐาน (โอกาสชนะลดลง {n}%)"
+    "studyGuessWrongPct": "ไม่ใช่ตาเดินมาตรฐาน (โอกาสชนะลดลง {n}%)",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่"
   }
 };
 
